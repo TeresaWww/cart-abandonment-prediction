@@ -1,0 +1,12 @@
+pandas
+pyarrow
+numpy
+statsmodels
+scikit-learn
+matplotlib
+seaborn
+
+# BigQuery extraction (notebooks/00_extract_bigquery.ipynb, data lead only)
+google-cloud-bigquery
+db-dtypes
+pydata-google-auth

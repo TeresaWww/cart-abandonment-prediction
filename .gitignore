@@ -1,0 +1,22 @@
+# --- Data ---
+# Only data/processed/ is tracked; raw exports stay local.
+data/*
+!data/processed/
+*.csv
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+.env
+
+# --- Jupyter ---
+.ipynb_checkpoints/
+
+# --- OS / editor ---
+.DS_Store
+.vscode/
+.idea/
