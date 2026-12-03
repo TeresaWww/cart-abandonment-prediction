@@ -1,4 +1,4 @@
-"""Build data/processed/sessions_labeled_v2.parquet from the raw BigQuery export.
+"""Build data/processed/sessions_labeled_v3.parquet from the raw BigQuery export.
 
 Light cleaning only (no new features). Run from the repo root:
 
@@ -15,20 +15,33 @@ Steps, in order (decisions approved by the data lead, see DATA_DICTIONARY.md):
      abandoned = 0 if either half had a transaction.
   5. Drop sessions with first_atc_value_usd > 10,000 (extreme outliers).
   6. Drop sessions with first_atc_value_usd == 0 ($0 carts).
-  7. Validate and save.
+  7. Add a fixed train/test `split` column (80/20, grouped by visitor).
+  8. Validate and save.
 """
 
+import hashlib
 from pathlib import Path
 
 import pandas as pd
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 RAW_PATH = REPO_ROOT / "data" / "raw" / "cart_abandonment_sessions_v2.csv"
-OUT_PATH = REPO_ROOT / "data" / "processed" / "sessions_labeled_v2.parquet"
+OUT_PATH = REPO_ROOT / "data" / "processed" / "sessions_labeled_v3.parquet"
 
 ID_COLS = ["fullVisitorId", "visitId"]
 CART_COL = "first_atc_value_usd"
 CART_VALUE_MAX = 10_000
+TEST_PERCENT = 20   # share of visitors assigned to the test set
+
+
+def assign_split(visitor_id: str) -> str:
+    """Deterministic train/test assignment from a hash of the visitor ID.
+
+    The same visitor always lands in the same split, independent of row order, library
+    versions or re-exports, so all of a visitor's sessions stay on one side.
+    """
+    bucket = int(hashlib.md5(visitor_id.encode()).hexdigest(), 16) % 100
+    return "test" if bucket < TEST_PERCENT else "train"
 
 
 def build(raw_path: Path = RAW_PATH) -> pd.DataFrame:
@@ -67,10 +80,18 @@ def build(raw_path: Path = RAW_PATH) -> pd.DataFrame:
 
     df = df.sort_values(["date", "fullVisitorId", "visitId"]).reset_index(drop=True)
 
-    # 7. validation
+    # 7. fixed train/test split, grouped by visitor
+    df["split"] = df["fullVisitorId"].map(assign_split)
+    summary = df.groupby("split").agg(sessions=("visitId", "size"),
+                                      visitors=("fullVisitorId", "nunique"),
+                                      abandonment_rate=("abandoned", "mean"))
+    print("split:\n" + summary.round(4).to_string())
+
+    # 8. validation
     assert not df.duplicated(ID_COLS).any()
     assert df.notna().all().all()
     assert df["abandoned"].isin([0, 1]).all()
+    assert df.groupby("fullVisitorId")["split"].nunique().max() == 1, "a visitor is in both splits"
     for col in ["seconds_to_first_atc", "pages_before_atc", "product_views_before_atc",
                 "first_atc_avg_price_usd", "visitNumber"]:
         assert (df[col] >= 0).all(), col

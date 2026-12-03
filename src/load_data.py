@@ -12,7 +12,7 @@ from pathlib import Path
 import pandas as pd
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_PATH = REPO_ROOT / "data" / "processed" / "sessions_labeled_v2.parquet"
+DEFAULT_PATH = REPO_ROOT / "data" / "processed" / "sessions_labeled_v3.parquet"
 
 
 def load_sessions(path: str | Path = DEFAULT_PATH) -> pd.DataFrame:

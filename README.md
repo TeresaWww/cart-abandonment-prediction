@@ -14,7 +14,7 @@ Predict the probability that a shopping session with at least one add-to-cart en
 - **Extraction SQL:** [`sql/cart_abandonment_sessions.sql`](sql/cart_abandonment_sessions.sql)
 - **Column definitions and processing decisions:** [`data/processed/DATA_DICTIONARY.md`](data/processed/DATA_DICTIONARY.md)
 
-The raw CSV export (`data/raw/`) is not committed. The cleaned file `data/processed/sessions_labeled_v2.parquet` is committed, so you only need the repo.
+The raw CSV export (`data/raw/`) is not committed. The cleaned file `data/processed/sessions_labeled_v3.parquet` is committed, so you only need the repo.
 
 ## Loading the data
 
