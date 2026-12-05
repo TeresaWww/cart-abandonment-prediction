@@ -10,3 +10,4 @@ seaborn
 google-cloud-bigquery
 db-dtypes
 pydata-google-auth
+shap
