@@ -39,10 +39,11 @@ pip install -r requirements.txt
 data/
   raw/           # BigQuery CSV export (local only, not committed)
   processed/     # cleaned parquet + DATA_DICTIONARY.md (committed)
-notebooks/       # 00_extract_bigquery (data lead only: BigQuery -> raw CSV), 01_data_prep, ...
-src/             # shared code: load_data.py (loader), build_dataset.py (raw CSV -> parquet)
+notebooks/       # 00_extract_bigquery (data lead only), 01_data_prep, 02_eda, 03_features, 04_modeling, 05_interpretation
+src/             # shared code: load_data.py, build_dataset.py, features.py, modeling.py
 sql/             # BigQuery extraction query
-outputs/         # figures and tables for the report
+outputs/         # figures and tables for the report (eda/, modeling/, interpretation/)
+REPORT_DRAFT.md  # interpretation findings + recommendations + report/slide outline
 ```
 
 Please clear notebook outputs before committing to keep diffs small.
@@ -51,8 +52,8 @@ Please clear notebook outputs before committing to keep diffs small.
 
 | Person | Role |
 |---|---|
-| Person 1 | Data lead: extraction, cleaning, shared dataset |
-| Person 2 | Exploratory data analysis |
-| Person 3 | Feature engineering |
-| Person 4 | Modeling |
-| Person 5 | Interpretation and project management |
+| Teresa Wang | Data lead: extraction, cleaning, shared dataset |
+| Travis Cui | Exploratory data analysis |
+| Tianrun Liao | Feature engineering and leakage checks |
+| Zijin Wu | Modeling: baseline, three models, evaluation, calibration |
+| Kevin Huang | Interpretation (SHAP, recommendations) and project management |
